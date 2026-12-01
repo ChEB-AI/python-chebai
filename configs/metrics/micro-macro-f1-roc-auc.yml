@@ -18,7 +18,7 @@ init_args:
     #   class_path: torchmetrics.classification.MultilabelAveragePrecision
     #   init_args:
     #     ignore_index: -1
-    himol-marco-roc-auc:
+    himol-macro-roc-auc:
       class_path: chebai.callbacks.epoch_metrics.HiMolMacroAUROC
       init_args:
         ignore_index: -1
