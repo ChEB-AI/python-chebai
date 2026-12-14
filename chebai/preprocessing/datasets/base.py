@@ -90,8 +90,8 @@ class XYBaseDataModule(LightningDataModule):
         if reader_kwargs is None:
             reader_kwargs = dict()
         self.reader = self.READER(**reader_kwargs)
-        self.test_split = test_split
-        self.validation_split = validation_split
+        self.test_split = test_split or 0.1
+        self.validation_split = validation_split or 0.05
 
         self.batch_size = batch_size
         self.prediction_kind = prediction_kind
@@ -794,9 +794,9 @@ class _DynamicDataset(XYBaseDataModule, ABC):
     The `_DynamicDataset` class manages data splits by either generating them during execution or retrieving them from
     a CSV file.
     If no split file path is provided, `_generate_dynamic_splits` creates the training, validation, and test splits
-    from the encoded/transformed data, storing them in `_dynamic_df_train`, `_dynamic_df_val`, and `_dynamic_df_test`.
-    When a split file path is provided, `_retrieve_splits_from_csv` loads splits from the CSV file, which must
-    include 'id' and 'split' columns.
+    and writes their IDs to a splits.csv file. `_retrieve_splits_from_csv` then loads the splits from the CSV file
+    (generated or provided), which must include 'id' and 'split' columns, storing them in `_dynamic_df_train`,
+    `_dynamic_df_val`, and `_dynamic_df_test`.
     The `dynamic_split_dfs` property ensures that the necessary splits are loaded as required.
 
     Args:
@@ -1032,8 +1032,8 @@ class _DynamicDataset(XYBaseDataModule, ABC):
         Property to retrieve dynamic train, validation, and test splits.
 
         This property checks if dynamic data splits (`_dynamic_df_train`, `_dynamic_df_val`, `_dynamic_df_test`)
-        are already loaded. If any of them is None, it either generates them dynamically or retrieves them
-        from data file with help of pre-existing split csv file (`splits_file_path`) containing splits assignments.
+        are already loaded. If any of them is None, it loads them from the data file with help of a split csv file
+        (`splits_file_path`) containing splits assignments. If no such file is given, it is generated first.
 
         Returns:
             dict: A dictionary containing the dynamic train, validation, and test DataFrames.
@@ -1050,9 +1050,7 @@ class _DynamicDataset(XYBaseDataModule, ABC):
             if self.splits_file_path is None:
                 # Generate splits based on given seed, create csv file to records the splits
                 self._generate_dynamic_splits()
-            else:
-                # If user has provided splits file path, use it to get the splits from the data
-                self._retrieve_splits_from_csv()
+            self._retrieve_splits_from_csv()
         return {
             "train": self._dynamic_df_train,
             "validation": self._dynamic_df_val,
@@ -1061,40 +1059,37 @@ class _DynamicDataset(XYBaseDataModule, ABC):
 
     def _generate_dynamic_splits(self) -> None:
         """
-        Generate data splits during runtime and save them in class variables.
+        Generate data splits during runtime and save them to a splits.csv file.
 
-        This method loads encoded data and generates train, validation, and test splits based on the loaded data.
+        The IDs of each split are written to `splits.csv` in `processed_dir_main`, and
+        `splits_file_path` is set to that file, so the splits are loaded the same way as
+        user-provided ones.
         """
         print("\nGenerate dynamic splits...")
-        df_train, df_val, df_test = self._get_data_splits()
+        train_ids, val_ids, test_ids = self._get_data_splits()
 
         # Generate splits.csv file to store ids of each corresponding split
         split_assignment_list: List[pd.DataFrame] = [
-            pd.DataFrame({"id": df_train["ident"], "split": "train"}),
-            pd.DataFrame({"id": df_val["ident"], "split": "validation"}),
-            pd.DataFrame({"id": df_test["ident"], "split": "test"}),
+            pd.DataFrame({"id": train_ids, "split": "train"}),
+            pd.DataFrame({"id": val_ids, "split": "validation"}),
+            pd.DataFrame({"id": test_ids, "split": "test"}),
         ]
 
         combined_split_assignment = pd.concat(split_assignment_list, ignore_index=True)
-        combined_split_assignment.to_csv(
-            os.path.join(self.processed_dir_main, "splits.csv"), index=False
-        )
-
-        # Store the splits in class variables
-        self._dynamic_df_train = df_train
-        self._dynamic_df_val = df_val
-        self._dynamic_df_test = df_test
+        splits_file_path = os.path.join(self.processed_dir_main, "splits.csv")
+        combined_split_assignment.to_csv(splits_file_path, index=False)
+        self.splits_file_path = splits_file_path
 
     @abstractmethod
-    def _get_data_splits(self) -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    def _get_data_splits(self) -> Tuple[List, List, List]:
         """
-        Retrieve the train, validation, and test data splits for the dataset.
+        Retrieve the IDs of the train, validation, and test data splits for the dataset.
 
         This method returns data splits according to specific criteria implemented
         in the subclasses.
 
         Returns:
-            tuple: A tuple containing DataFrames for train, validation, and test splits.
+            tuple: A tuple containing the IDs of the train, validation, and test splits.
         """
         pass
 
