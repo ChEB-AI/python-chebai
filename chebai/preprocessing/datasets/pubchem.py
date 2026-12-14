@@ -235,9 +235,9 @@ class PubChem(_DynamicDataset):
             pd.to_pickle(df, pkl_path)
             print(f"Saved {len(df)} entries to {pkl_path}")
 
-    def _get_data_splits(self) -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    def _get_data_splits(self) -> Tuple[List, List, List]:
         """
-        Load encoded data and split into train, validation and test.
+        Load encoded data and split the IDs into train, validation and test.
         """
         from sklearn.model_selection import train_test_split
 
@@ -256,7 +256,11 @@ class PubChem(_DynamicDataset):
             / (self.validation_split + self.test_split),
             random_state=self.dynamic_data_split_seed,
         )
-        return train, val, test
+        return (
+            train["ident"].tolist(),
+            val["ident"].tolist(),
+            test["ident"].tolist(),
+        )
 
 
 class PubChemBatched(PubChem):

@@ -184,28 +184,35 @@ class TestChEBIOverXPartial(unittest.TestCase):
                 f"Label column {col} should be boolean, got {data_df[col].dtype}",
             )
 
-    @patch("pandas.DataFrame.to_csv")
+    @patch("pandas.read_csv")
+    @patch("pandas.DataFrame.to_csv", autospec=True)
     @patch.object(ChEBIOverXPartial, "_get_data_size", return_value=7.0)
     @patch("torch.load")
     @patch("builtins.open", new_callable=mock_open)
     @patch("chebi_utils.extract_molecules")
-    def test_single_label_data_split(
+    def test_data_split(
         self,
         mock_extract_molecules,
         mock_open_file,
         mock_load,
         mock_get_data_size,
         mock_to_csv,
+        mock_read_csv,
     ) -> None:
         """
-        Test the single-label data splitting functionality.
+        Test the data splitting functionality.
 
         Mocks file operations and chebi_utils functions to ensure that data is processed
         into a raw dataset and the dynamic data splitting logic produces non-overlapping
         train, validation, and test sets.
         """
+        # Reading splits.csv returns the DataFrame that was last written with to_csv
+        mock_read_csv.side_effect = lambda *args, **kwargs: mock_to_csv.call_args.args[
+            0
+        ]
         mock_extract_molecules.return_value = _build_mock_mol_df()
-        self.chebi_extractor.top_class_id = "99999"
+        # Top class with descendants, so that there are enough labels to stratify on
+        self.chebi_extractor.top_class_id = "11111"
         self.chebi_extractor.THRESHOLD = 1
         self.chebi_extractor.external_data_ratio = 1
         self.chebi_extractor.chebi_version_train = None
@@ -241,10 +248,14 @@ class TestChEBIOverXPartial(unittest.TestCase):
 
         mock_load.return_value = data_pt
 
-        # Retrieve the data splits (train, validation, and test)
-        train_split = self.chebi_extractor.dynamic_split_dfs["train"]
-        validation_split = self.chebi_extractor.dynamic_split_dfs["validation"]
-        test_split = self.chebi_extractor.dynamic_split_dfs["test"]
+        # Retrieve the data splits (train, validation, and test). They are computed on
+        # the raw data (data.pkl) and loaded from the encoded data (data.pt) by ID.
+        with patch.object(
+            self.chebi_extractor, "get_processed_pickled_df_file", return_value=data_df
+        ):
+            train_split = self.chebi_extractor.dynamic_split_dfs["train"]
+            validation_split = self.chebi_extractor.dynamic_split_dfs["validation"]
+            test_split = self.chebi_extractor.dynamic_split_dfs["test"]
 
         train_idents = set(train_split["ident"])
         val_idents = set(validation_split["ident"])

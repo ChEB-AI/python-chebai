@@ -381,26 +381,31 @@ class _ChEBIDataExtractor(_DynamicDataset, ABC):
             for feat, labels, ident in zip(features, all_labels, idents):
                 yield dict(features=feat, labels=labels, ident=ident)
 
-    def _get_data_splits(self) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    def _get_data_splits(self) -> tuple[list, list, list]:
         """
-        Loads encoded/transformed data and generates training, validation, and test splits.
+        Generates stratified training, validation, and test splits.
         """
-
-        filename = self.processed_file_names_dict["data"]
-        data = self.load_processed_data_from_file(filename)
-        df_data = pd.DataFrame(data)
-
         from chebi_utils import create_multilabel_splits
 
+        # Always split the non-augmented data: augmented copies of a molecule share its ID
+        # and must not end up in different splits.
+        df_raw = self.get_processed_pickled_df_file("data.pkl")
+        if df_raw is None:
+            raise ValueError(
+                "Processed data file 'data.pkl' not found. Please run the prepare_data() method first."
+            )
         splits = create_multilabel_splits(
-            df_data,
+            df_raw,
             self._LABELS_START_IDX,
             1 - self.validation_split - self.test_split,
             self.validation_split,
             self.test_split,
             self.dynamic_data_split_seed,
         )
-        return splits["train"], splits["validation"], splits["test"]
+        return tuple(
+            splits[name].iloc[:, self._ID_IDX].tolist()
+            for name in ("train", "validation", "test")
+        )
 
     def _setup_pruned_test_set(
         self, df_test_chebi_version: pd.DataFrame
