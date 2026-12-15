@@ -1,0 +1,50 @@
+cff-version: 1.2.0
+message: "If you use ChEB-AI, please cite the Chebifier paper listed under preferred-citation."
+title: "ChEB-AI"
+abstract: "ChEB-AI is a deep learning library designed for the integration of deep learning methods with chemical ontologies, particularly ChEBI."
+type: software
+authors:
+  - family-names: Glauer
+    given-names: Martin
+  - family-names: Flügel
+    given-names: Simon
+  - family-names: Tumescheit
+    given-names: Charlotte
+  - family-names: Khedekar
+    given-names: Aditya
+repository-code: "https://github.com/ChEB-AI/python-chebai"
+license: AGPL-3.0
+keywords:
+  - deep learning
+  - chemical ontologies
+  - ChEBI
+  - ontology extension
+  - cheminformatics
+preferred-citation:
+  type: article
+  title: "Chebifier: Automating Semantic Classification in ChEBI to Accelerate Data-driven Discovery"
+  authors:
+    - family-names: Glauer
+      given-names: Martin
+    - family-names: Neuhaus
+      given-names: Fabian
+    - family-names: Flügel
+      given-names: Simon
+    - family-names: Wosny
+      given-names: Marie
+    - family-names: Mossakowski
+      given-names: Till
+    - family-names: Memariani
+      given-names: Adel
+    - family-names: Schwerdt
+      given-names: Johannes
+    - family-names: Hastings
+      given-names: Janna
+  journal: "Digital Discovery"
+  volume: 3
+  issue: 5
+  start: 896
+  end: 907
+  year: 2024
+  doi: "10.1039/D3DD00238A"
+  url: "https://pubs.rsc.org/en/content/articlehtml/2024/dd/d3dd00238a"

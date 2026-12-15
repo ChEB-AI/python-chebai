@@ -150,6 +150,41 @@ class TestChEBIDataExtractor(unittest.TestCase):
                 f"Row {i}'s labels should be pruned correctly.",
             )
 
+    def test_get_data_splits_stratifies_on_labels(self) -> None:
+        """
+        Test that the split IDs are taken from `data.pkl` and stratified on its label columns.
+        """
+        n = 100
+        # Class D has only 10 positives: a split that ignores the labels would often leave
+        # validation or test without any.
+        labels = [[i % 2 == 0, i % 3 == 0, i % 5 == 0, i % 10 == 0] for i in range(n)]
+        df_pkl = pd.DataFrame(
+            [[str(i), f"mol{i}", *row] for i, row in enumerate(labels)],
+            columns=["chebi_id", "mol", "A", "B", "C", "D"],
+        )
+
+        with patch.object(
+            self.extractor, "get_processed_pickled_df_file", return_value=df_pkl
+        ) as mock_get_pkl:
+            self.extractor.validation_split = 0.1
+            self.extractor.test_split = 0.1
+            self.extractor.dynamic_data_split_seed = 42
+            splits = self.extractor._get_data_splits()
+
+        mock_get_pkl.assert_called_once_with("data.pkl")
+
+        split_ids = [set(ids) for ids in splits]
+        self.assertTrue(split_ids[0].isdisjoint(split_ids[1]))
+        self.assertTrue(split_ids[0].isdisjoint(split_ids[2]))
+        self.assertTrue(split_ids[1].isdisjoint(split_ids[2]))
+        self.assertEqual(set().union(*split_ids), set(df_pkl["chebi_id"]))
+
+        # Every class, including the rare one, has positives in every split
+        label_cols = ["A", "B", "C", "D"]
+        for ids in splits:
+            split_labels = df_pkl[df_pkl["chebi_id"].isin(ids)][label_cols]
+            self.assertTrue(split_labels.any(axis=0).all())
+
 
 if __name__ == "__main__":
     unittest.main()
