@@ -8,8 +8,23 @@ Currently, we support datasets from ChEBI, PubChem and MoleculeNet and ELECTRA /
 - [Usage](#Usage)
 - [Papers using ChEB-AI](#Papers-using-ChEB-AI)
 
+
 ## News
-In version v1.4.0, support for ChEBI25 datasets and Asymmetric Loss got added. For the full changelog, see https://github.com/ChEB-AI/python-chebai/releases.
+In version v1.4.0, support for **ChEBI25** datasets and **Asymmetric Loss** got added.
+
+In v1.5.0, we have updated the default **model checkpointing** for classification runs
+(saving only the best validation macro-F1 epoch instead of top 3 micro-F1 and every 25 epochs).
+Also, we now include a DeepChem-based implementation of **MoleculeNet**
+datasets (classification only). These are the base classes used in [chebai-graph](https://github.com/ChEB-AI/python-chebai-graph)
+for GNN training. Separately, we include the MoleculeNet implementation (classification + regression)
+used in the paper
+
+    Tumescheit, Charlotte, Martin Glauer, Simon Flügel, Martin Larralde, Fabian Neuhaus, Till Mossakowski, and Janna Hastings.
+    "Ontology pre-training improves machine learning-based predictions for metabolites."
+    PLOS Computational Biology 22, no. 11 (2026): e1014925.
+    https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1014925
+
+For the full changelog, see https://github.com/ChEB-AI/python-chebai/releases.
 
 ## Installation
 
