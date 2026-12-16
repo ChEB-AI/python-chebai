@@ -7,18 +7,15 @@ from abc import ABC
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
-from chebai.preprocessing.datasets.base import _DynamicDataset
+from chebai.preprocessing.splitters.base import _BaseSplitter
 
 
-class RandomSplitter(_DynamicDataset, ABC):
-    def _get_data_splits(self) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+class RandomSplitter(_BaseSplitter, ABC):
+    def _get_data_splits(self) -> tuple[list, list, list]:
         """
-        Loads encoded/transformed data and generates training, validation, and test splits.
+        Generates random training, validation, and test splits of `data.pkl` and returns their IDs.
         """
-
-        filename = self.processed_file_names_dict["data"]
-        data = self.load_processed_data_from_file(filename)
-        df_data = pd.DataFrame(data)
+        df_data = self._load_data_for_splitting()
 
         splits = create_random_splits(
             df_data,
@@ -27,7 +24,7 @@ class RandomSplitter(_DynamicDataset, ABC):
             self.test_split,
             self.dynamic_data_split_seed,
         )
-        return splits["train"], splits["validation"], splits["test"]
+        return self._split_dfs_to_ids(splits)
 
 
 def create_random_splits(

@@ -4,20 +4,15 @@ from __future__ import annotations
 
 from abc import ABC
 
-import pandas as pd
-
-from chebai.preprocessing.datasets.base import _DynamicDataset
+from chebai.preprocessing.splitters.base import _BaseSplitter
 
 
-class MultiLabelSplitter(_DynamicDataset, ABC):
-    def _get_data_splits(self) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+class MultiLabelSplitter(_BaseSplitter, ABC):
+    def _get_data_splits(self) -> tuple[list, list, list]:
         """
-        Loads encoded/transformed data and generates training, validation, and test splits.
+        Generates stratified training, validation, and test splits of `data.pkl` and returns their IDs.
         """
-
-        filename = self.processed_file_names_dict["data"]
-        data = self.load_processed_data_from_file(filename)
-        df_data = pd.DataFrame(data)
+        df_data = self._load_data_for_splitting()
 
         from chebi_utils import create_multilabel_splits
 
@@ -29,4 +24,4 @@ class MultiLabelSplitter(_DynamicDataset, ABC):
             self.test_split,
             self.dynamic_data_split_seed,
         )
-        return splits["train"], splits["validation"], splits["test"]
+        return self._split_dfs_to_ids(splits)

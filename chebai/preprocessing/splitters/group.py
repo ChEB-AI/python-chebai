@@ -7,18 +7,17 @@ from abc import ABC
 import pandas as pd
 from sklearn.model_selection import GroupShuffleSplit
 
-from chebai.preprocessing.datasets.base import _DynamicDataset
+from chebai.preprocessing.splitters.base import _BaseSplitter
 
 
-class GroupSplitter(_DynamicDataset, ABC):
-    def _get_data_splits(self) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+class GroupSplitter(_BaseSplitter, ABC):
+    def _get_data_splits(self) -> tuple[list, list, list]:
         """
-        Loads encoded/transformed data and generates training, validation, and test splits.
-        """
+        Generates group-based training, validation, and test splits of `data.pkl` and returns their IDs.
 
-        filename = self.processed_file_names_dict["data"]
-        data = self.load_processed_data_from_file(filename)
-        df_data = pd.DataFrame(data)
+        Requires `data.pkl` to have a `group` column.
+        """
+        df_data = self._load_data_for_splitting()
 
         splits = create_group_splits(
             df_data,
@@ -28,7 +27,7 @@ class GroupSplitter(_DynamicDataset, ABC):
             self.test_split,
             self.dynamic_data_split_seed,
         )
-        return splits["train"], splits["validation"], splits["test"]
+        return self._split_dfs_to_ids(splits)
 
 
 def create_group_splits(
