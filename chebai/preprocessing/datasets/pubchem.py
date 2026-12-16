@@ -136,6 +136,11 @@ class PubChem(_DynamicDataset):
         self.download()
         return self._raw_data_source_path
 
+    def _preprocess_data_into_dataframe(self, raw_data_path: str) -> pd.DataFrame:
+        raise NotImplementedError(
+            "PubChem does not use a dataframe-based data preparation pipeline."
+        )
+
     def download(self):
         """
         Downloads PubChem data based on `_k` parameter.
