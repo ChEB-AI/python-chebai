@@ -182,10 +182,6 @@ class ClinTox(MoleculeNetDataExtractor):
         return datasets
 
     @property
-    def token_dir_name(self) -> str:
-        return "clin_tox"
-
-    @property
     def _name(self) -> str:
         return "ClinTox"
 
@@ -205,10 +201,6 @@ class BBBP(MoleculeNetDataExtractor):
             transformers=[],
         )
         return datasets
-
-    @property
-    def token_dir_name(self) -> str:
-        return "bbbp"
 
     @property
     def _name(self) -> str:
@@ -232,10 +224,6 @@ class SIDER(MoleculeNetDataExtractor):
         return datasets
 
     @property
-    def token_dir_name(self) -> str:
-        return "sider"
-
-    @property
     def _name(self) -> str:
         return "SIDER"
 
@@ -255,10 +243,6 @@ class BACE(MoleculeNetDataExtractor):
             transformers=[],
         )
         return datasets
-
-    @property
-    def token_dir_name(self) -> str:
-        return "bace"
 
     @property
     def _name(self) -> str:
@@ -282,10 +266,6 @@ class HIV(MoleculeNetDataExtractor):
         return datasets
 
     @property
-    def token_dir_name(self) -> str:
-        return "hiv"
-
-    @property
     def _name(self) -> str:
         return "HIV"
 
@@ -305,10 +285,6 @@ class MUV(MoleculeNetDataExtractor):
             transformers=[],
         )
         return datasets
-
-    @property
-    def token_dir_name(self) -> str:
-        return "muv"
 
     @property
     def _name(self) -> str:
@@ -332,10 +308,6 @@ class Tox21(MoleculeNetDataExtractor):
         return datasets
 
     @property
-    def token_dir_name(self) -> str:
-        return "tox21"
-
-    @property
     def _name(self) -> str:
         return "Tox21"
 
@@ -357,10 +329,6 @@ class ToxCast(MoleculeNetDataExtractor):
         return datasets
 
     @property
-    def token_dir_name(self) -> str:
-        return "toxcast"
-
-    @property
     def _name(self) -> str:
         return "ToxCast"
 
@@ -380,10 +348,6 @@ class PCBA(MoleculeNetDataExtractor):
             transformers=[],
         )
         return datasets
-
-    @property
-    def token_dir_name(self) -> str:
-        return "pcba"
 
     @property
     def _name(self) -> str:

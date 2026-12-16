@@ -537,10 +537,6 @@ class _ChEBIDataExtractor(MultiLabelSplitter, _DynamicDataset, ABC):
         #   - chebai/cli.py: to link this property to `model.init_args.classes_txt_file_path`
         return os.path.join(self.processed_dir_main, "classes.txt")
 
-    @property
-    def token_dir_name(self) -> str:
-        return "chebi"
-
 
 class ChEBIFromList(_ChEBIDataExtractor):
     """

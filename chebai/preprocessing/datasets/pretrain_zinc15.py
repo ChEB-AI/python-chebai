@@ -160,10 +160,6 @@ class Zinc15Pretrain(_DynamicDataset):
         return datasets[0]
 
     @property
-    def tokens_directory(self) -> str:
-        return "_shared"
-
-    @property
     def _name(self) -> str:
         return "Zinc15"
 
